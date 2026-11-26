@@ -139,8 +139,15 @@
   .gate-btn{display:block;padding:14px 18px;border-radius:14px;font-weight:700;color:#fff;
     background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 24px var(--glow)}
   .gate-btn.alt{margin-top:10px;background:transparent;border:1px solid var(--accent);color:var(--text);box-shadow:none}
-  html.no-tg,html.no-tg body{overflow:hidden}
-</style>
+  a{-webkit-tap-highlight-color:transparent}
+  .cta,.tile,.row,.gate-btn{transition:transform .15s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease,opacity .2s ease,filter .2s ease}
+  .cta:active,.tile:active,.row:active,.gate-btn:active{transform:scale(.96);filter:brightness(1.15)}
+  .cta:hover{box-shadow:0 10px 32px var(--glow)}
+  .row:hover{border-color:var(--accent)}
+  .gate-btn{border:1px solid transparent}
+  .gate-card:has(.gate-btn:hover) .gate-btn:not(:hover){background:transparent;border-color:var(--accent);box-shadow:none;opacity:.55}
+  .gate-btn.alt:hover,.gate-btn.alt:active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;box-shadow:0 6px 24px var(--glow);color:#fff}
+  html.no-tg,html.no-tg body{overflow:hidden}</style>
 </head>
 <body>
 <main class="wrap">
@@ -150,7 +157,7 @@
   </nav>
 
   <header class="hero">
-    <img class="logo" src="logo-channel.png" alt="LIQD — liqd.bet Social Club logo" width="112" height="112">
+    <img class="logo" src="logo-channel.png" alt="LIQD — liqd.bet Social Club logo" title="LIQD — liqd.bet Social Club" width="112" height="112">
     <h1>liqd.bet | Social Club</h1>
     <p class="sub">LIQD · Sports social club · Belize 🇧🇿</p>
     <a class="cta" href="https://t.me/addlist/CGcO922HgYBlYTYy">
@@ -174,15 +181,15 @@
   <section aria-labelledby="join">
     <h2 id="join">Channel &amp; chat</h2>
     <a class="row" href="https://t.me/liqd_bet">
-      <img src="logo-channel.png" alt="liqd.bet | Social Club • Sports Picks channel">
+      <img src="logo-channel.png" alt="liqd.bet | Social Club • Sports Picks channel" title="liqd.bet | Social Club • Sports Picks — Telegram channel">
       <div class="t"><b>liqd.bet | Social Club • Sports Picks</b><span>Picks, breakdowns, results</span></div><div class="go">Open</div>
     </a>
     <a class="row" href="https://t.me/liqd_bet_chat">
-      <img src="logo-chat.png" alt="liqd.bet Chat | Sports Social Club">
+      <img src="logo-chat.png" alt="liqd.bet Chat | Sports Social Club" title="liqd.bet Chat | Sports Social Club — Telegram chat">
       <div class="t"><b>liqd.bet Chat | Sports Social Club</b><span>Talk matches, odds &amp; bet slips live</span></div><div class="go">Join</div>
     </a>
     <a class="row" href="https://maps.app.goo.gl/836uEryNRkQPdMsV9">
-      <div style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:22px">📍</div>
+      <div role="img" aria-label="LIQD on Google Maps" title="LIQD on Google Maps" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:22px">📍</div>
       <div class="t"><b>LIQD on Google Maps</b><span>Social club · Belize · open 24 hours</span></div><div class="go">Map</div>
     </a>
   </section>
@@ -213,12 +220,13 @@
 
 <script>
   (function () {
+    document.addEventListener('touchstart', function () {}, { passive: true });
     var tg = window.Telegram && window.Telegram.WebApp;
     if (!tg || !tg.initData) {
       document.documentElement.classList.add('no-tg');
       var gate = document.createElement('div');
       gate.className = 'gate';
-      gate.innerHTML = '<div class="gate-card"><img src="logo-channel.png" alt="LIQD — liqd.bet Social Club logo">' +
+      gate.innerHTML = '<div class="gate-card"><img src="logo-channel.png" alt="LIQD — liqd.bet Social Club logo" title="LIQD — liqd.bet Social Club">' +
         '<h2>liqd.bet | Social Club</h2><p>Open the club in Telegram</p>' +
         '<a class="gate-btn" href="https://t.me/liqd_bet" title="Open liqd.bet | Social Club • Sports Picks channel in Telegram" aria-label="Open liqd.bet | Social Club • Sports Picks channel in Telegram">Open Telegram channel</a>' +
         '<a class="gate-btn alt" href="https://t.me/s/liqd_bet" title="View liqd.bet | Social Club • Sports Picks channel posts in your browser" aria-label="View liqd.bet | Social Club • Sports Picks channel posts in your browser">View Telegram channel</a>' +
