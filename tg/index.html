@@ -138,6 +138,7 @@
   .gate-card p{margin:0 0 18px;color:var(--muted)}
   .gate-btn{display:block;padding:14px 18px;border-radius:14px;font-weight:700;color:#fff;
     background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 24px var(--glow)}
+  .gate-btn.alt{margin-top:10px;background:transparent;border:1px solid var(--accent);color:var(--text);box-shadow:none}
   html.no-tg,html.no-tg body{overflow:hidden}
 </style>
 </head>
@@ -217,9 +218,11 @@
       document.documentElement.classList.add('no-tg');
       var gate = document.createElement('div');
       gate.className = 'gate';
-      gate.innerHTML = '<div class="gate-card"><img src="logo-channel.png" alt="LIQD">' +
+      gate.innerHTML = '<div class="gate-card"><img src="logo-channel.png" alt="LIQD — liqd.bet Social Club logo">' +
         '<h2>liqd.bet | Social Club</h2><p>Open the club in Telegram</p>' +
-        '<a class="gate-btn" href="https://t.me/liqd_bet">Open Telegram channel</a></div>';
+        '<a class="gate-btn" href="https://t.me/liqd_bet" title="Open liqd.bet | Social Club • Sports Picks channel in Telegram" aria-label="Open liqd.bet | Social Club • Sports Picks channel in Telegram">Open Telegram channel</a>' +
+        '<a class="gate-btn alt" href="https://t.me/s/liqd_bet" title="View liqd.bet | Social Club • Sports Picks channel posts in your browser" aria-label="View liqd.bet | Social Club • Sports Picks channel posts in your browser">View Telegram channel</a>' +
+        '<a class="gate-btn alt" href="https://t.me/liqd_bet_bot/menu" title="Open LIQD Club Menu in the Telegram app" aria-label="Open LIQD Club Menu in the Telegram app">Open in app</a></div>';
       document.body.appendChild(gate);
       return;
     }
