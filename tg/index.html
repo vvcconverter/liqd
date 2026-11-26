@@ -129,6 +129,16 @@
   details p{margin:8px 0 0;color:var(--muted)}
   .foot{margin-top:28px;text-align:center;color:var(--muted);font-size:12px}
   .foot a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+  .gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(11,6,18,.45);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+  .gate-card{max-width:360px;width:100%;text-align:center;padding:28px 22px;border-radius:22px;
+    background:rgba(22,12,36,.72);border:1px solid var(--line);box-shadow:0 10px 40px var(--glow)}
+  .gate-card img{width:84px;height:84px;border-radius:50%;box-shadow:0 0 24px var(--glow)}
+  .gate-card h2{margin:14px 0 6px;font-size:20px}
+  .gate-card p{margin:0 0 18px;color:var(--muted)}
+  .gate-btn{display:block;padding:14px 18px;border-radius:14px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 24px var(--glow)}
+  html.no-tg,html.no-tg body{overflow:hidden}
 </style>
 </head>
 <body>
@@ -203,7 +213,16 @@
 <script>
   (function () {
     var tg = window.Telegram && window.Telegram.WebApp;
-    if (!tg || !tg.initData) return;
+    if (!tg || !tg.initData) {
+      document.documentElement.classList.add('no-tg');
+      var gate = document.createElement('div');
+      gate.className = 'gate';
+      gate.innerHTML = '<div class="gate-card"><img src="logo-channel.png" alt="LIQD">' +
+        '<h2>liqd.bet | Social Club</h2><p>Open the club in Telegram</p>' +
+        '<a class="gate-btn" href="https://t.me/liqd_bet">Open Telegram channel</a></div>';
+      document.body.appendChild(gate);
+      return;
+    }
     tg.ready();
     tg.expand();
     try { tg.setHeaderColor('#0b0612'); tg.setBackgroundColor('#0b0612'); } catch (e) {}
