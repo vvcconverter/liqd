@@ -249,7 +249,7 @@
     <div class="btn-stack" role="navigation" aria-label="Club actions">
       <button type="button" class="btn primary" id="btnDiscussion" aria-label="Open discussion">
         <span class="ico">💬</span>
-        <span class="txt"><b>Discussion</b><span>Open the club chat</span></span>
+        <span class="txt"><b>Discussion</b><span>Open chat in Telegram</span></span>
         <span class="chev">›</span>
       </button>
       <button type="button" class="btn" id="btnMenu" aria-label="Club menu">
@@ -412,7 +412,7 @@
       }
     }
 
-    document.getElementById('btnDiscussion').onclick = showChat;
+    document.getElementById('btnDiscussion').onclick = function () { openExt('https://t.me/LIQD_com'); };
     document.getElementById('chatBack').onclick = showHome;
     document.getElementById('btnMenu').onclick = function () {
       showHome();
@@ -486,7 +486,7 @@
     tg.expand();
     var sp = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.hash.slice(1)).get('tgWebAppStartParam');
     if (sp === 'share') openShare();
-    if (sp === 'chat' || sp === 'discussion') showChat();
+    if (sp === 'chat' || sp === 'discussion') openExt('https://t.me/LIQD_com');
     try { tg.setHeaderColor('#0b0612'); tg.setBackgroundColor('#0b0612'); } catch (e) {}
     try {
       if (tg.BackButton) {
@@ -498,7 +498,7 @@
         var _showChat = showChat, _showHome = showHome;
         showChat = function () { _showChat(); syncBack(); };
         showHome = function () { _showHome(); syncBack(); };
-        document.getElementById('btnDiscussion').onclick = showChat;
+        document.getElementById('btnDiscussion').onclick = function () { openExt('https://t.me/LIQD_com'); };
         document.getElementById('chatBack').onclick = showHome;
         document.getElementById('btnMenu').onclick = function () {
           showHome();
