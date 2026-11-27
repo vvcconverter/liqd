@@ -185,9 +185,112 @@
     .share-apps a:active .i{border-color:var(--accent);box-shadow:0 0 18px var(--glow)}
     .share-copy:active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
   }
+
+  /* SEO legacy: keep in DOM for crawlers, hide from UI */
+  .seo-legacy{
+    position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+    overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+  }
+  /* New Mini App shell */
+  .app{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);
+    background:
+      radial-gradient(600px 300px at 50% -80px,rgba(168,85,247,.28),transparent 70%),
+      radial-gradient(400px 260px at 100% 30%,rgba(217,70,239,.12),transparent 70%),var(--bg)}
+  .view{flex:1;min-height:0;display:none;flex-direction:column}
+  .view.on{display:flex}
+  .home{max-width:420px;width:100%;margin:0 auto;padding:20px 18px 28px;overflow:auto;
+    -webkit-overflow-scrolling:touch}
+  .home-hero{text-align:center;padding:12px 0 20px}
+  .home-hero .logo{width:96px;height:96px;border-radius:50%;display:block;margin:0 auto 12px;
+    box-shadow:0 0 0 3px #2a1745,0 0 40px var(--glow)}
+  .home-hero h1{font-size:21px;margin:0 0 4px}
+  .home-hero p{margin:0;color:var(--muted);font-size:14px}
+  .btn-stack{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .btn{
+    display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:1px solid var(--line);
+    border-radius:18px;background:linear-gradient(180deg,var(--card2),var(--card));color:var(--text);
+    font:inherit;font-weight:700;text-align:left;cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .12s ease,border-color .15s ease,box-shadow .2s ease,filter .15s ease}
+  .btn:active{transform:scale(.97);filter:brightness(1.12)}
+  .btn:hover{border-color:var(--accent);box-shadow:0 8px 28px var(--glow)}
+  .btn .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+    background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.28);flex:none}
+  .btn .txt{flex:1;min-width:0}
+  .btn .txt b{display:block;font-size:16px;letter-spacing:.2px}
+  .btn .txt span{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+  .btn .chev{color:var(--accent);font-size:18px;opacity:.9}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;
+    box-shadow:0 10px 28px var(--glow)}
+  .btn.primary .ico{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22)}
+  .btn.primary .txt span{color:rgba(255,255,255,.82)}
+  .btn.primary .chev{color:#fff}
+  .home-note{margin-top:18px;text-align:center;color:var(--muted);font-size:12px}
+  /* Chat view */
+  .chat{position:relative;background:#000}
+  .chat-frame{flex:1;min-height:0;width:100%;border:0;background:#0e0e0e}
+  .chat-back{
+    position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:5;
+    display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);background:rgba(22,12,36,.88);color:#fff;
+    font:600 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .chat-back:active{transform:scale(.96)}
+  .chat-back .arr{font-size:16px;line-height:1}
 </style>
 </head>
 <body>
+<div id="app" class="app" aria-label="LIQD Mini App">
+  <section id="view-home" class="view home on" aria-label="Menu">
+    <div class="home-hero">
+      <img class="logo" src="logo-channel.png" alt="LIQD — liqd.bet Social Club logo" width="96" height="96">
+      <h1>liqd.bet | Social Club</h1>
+      <p>LIQD · Sports social club · Belize 🇧🇿</p>
+    </div>
+    <div class="btn-stack" role="navigation" aria-label="Club actions">
+      <button type="button" class="btn primary" id="btnDiscussion" aria-label="Open discussion">
+        <span class="ico">💬</span>
+        <span class="txt"><b>Discussion</b><span>Open the club chat</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" id="btnMenu" aria-label="Club menu">
+        <span class="ico">🏠</span>
+        <span class="txt"><b>Menu</b><span>Channel, FAQ, rules &amp; more</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" id="btnReview" aria-label="Leave a review">
+        <span class="ico">⭐</span>
+        <span class="txt"><b>Leave a review</b><span>Rate LIQD on Google</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" id="btnShare" aria-label="Share LIQD">
+        <span class="ico">📤</span>
+        <span class="txt"><b>Share LIQD</b><span>Send the club to friends</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" id="btnChannel" aria-label="Open channel">
+        <span class="ico">📢</span>
+        <span class="txt"><b>Channel</b><span>Picks, breakdowns, results</span></span>
+        <span class="chev">›</span>
+      </button>
+    </div>
+    <p class="home-note">18+ · We don't take bets · Gamble responsibly</p>
+  </section>
+
+  <section id="view-chat" class="view chat" aria-label="Discussion chat" hidden>
+    <button type="button" class="chat-back" id="chatBack" aria-label="Back">
+      <span class="arr">←</span> Back
+    </button>
+    <iframe
+      id="chatFrame"
+      class="chat-frame"
+      title="LIQD discussion chat"
+      src="about:blank"
+      allow="camera; microphone; clipboard-read; clipboard-write; autoplay; encrypted-media; fullscreen; display-capture"
+      referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </section>
+</div>
+
+<div class="seo-legacy" id="seo-legacy" aria-hidden="true">
 <main class="wrap">
 
   <nav class="crumbs" aria-label="Breadcrumb">
@@ -275,12 +378,47 @@
     </div>
   </div>
 </div>
+</div>
+
 <script>
   (function () {
     document.addEventListener('touchstart', function () {}, { passive: true });
 
+    var CHAT_URL = 'https://web.telegram.org/a/#-1003998931499';
+    var CHANNEL_URL = 'https://t.me/liqd_bet';
+    var REVIEW_URL = 'https://maps.app.goo.gl/836uEryNRkQPdMsV9';
     var SHARE_URL = 'https://www.google.com/search?kgmid=/g/11z_29pl72';
     var SHARE_TEXT = 'LIQD — liqd.bet Sports Social Club 🇧🇿';
+
+    var viewHome = document.getElementById('view-home');
+    var viewChat = document.getElementById('view-chat');
+    var chatFrame = document.getElementById('chatFrame');
+    var chatLoaded = false;
+
+    function showHome() {
+      viewChat.classList.remove('on');
+      viewChat.hidden = true;
+      viewHome.classList.add('on');
+      viewHome.hidden = false;
+    }
+    function showChat() {
+      viewHome.classList.remove('on');
+      viewHome.hidden = true;
+      viewChat.hidden = false;
+      viewChat.classList.add('on');
+      if (!chatLoaded) {
+        chatFrame.src = CHAT_URL;
+        chatLoaded = true;
+      }
+    }
+
+    document.getElementById('btnDiscussion').onclick = showChat;
+    document.getElementById('chatBack').onclick = showHome;
+    document.getElementById('btnMenu').onclick = function () {
+      showHome();
+      try { viewHome.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { viewHome.scrollTop = 0; }
+    };
+
     var u = encodeURIComponent(SHARE_URL), tx = encodeURIComponent(SHARE_TEXT);
     var shareLinks = {
       shTelegram: 'https://t.me/share/url?url=' + u + '&text=' + tx,
@@ -291,15 +429,19 @@
     };
     Object.keys(shareLinks).forEach(function (id) {
       var a = document.getElementById(id);
+      if (!a) return;
       a.href = shareLinks[id]; a.target = '_blank'; a.rel = 'noopener';
     });
-    document.getElementById('shareUrl').textContent = SHARE_URL;
+    var shareUrlEl = document.getElementById('shareUrl');
+    if (shareUrlEl) shareUrlEl.textContent = SHARE_URL;
     var shareEl = document.getElementById('share');
-    function openShare() { shareEl.classList.add('on'); }
-    function closeShare() { shareEl.classList.remove('on'); }
-    document.getElementById('shareClose').onclick = closeShare;
-    shareEl.addEventListener('click', function (e) { if (e.target === shareEl) closeShare(); });
-    document.getElementById('shareCopy').onclick = function () {
+    function openShare() { if (shareEl) shareEl.classList.add('on'); }
+    function closeShare() { if (shareEl) shareEl.classList.remove('on'); }
+    var shareClose = document.getElementById('shareClose');
+    if (shareClose) shareClose.onclick = closeShare;
+    if (shareEl) shareEl.addEventListener('click', function (e) { if (e.target === shareEl) closeShare(); });
+    var shareCopy = document.getElementById('shareCopy');
+    if (shareCopy) shareCopy.onclick = function () {
       var b = this;
       var done = function () { b.textContent = 'Link copied ✓'; setTimeout(function () { b.textContent = 'Copy link'; }, 2000); };
       if (navigator.clipboard) navigator.clipboard.writeText(SHARE_URL).then(done, fallback); else fallback();
@@ -307,7 +449,27 @@
         var ta = document.createElement('textarea'); ta.value = SHARE_URL; document.body.appendChild(ta);
         ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove();
       }
-    };    var tg = window.Telegram && window.Telegram.WebApp;
+    };
+    document.getElementById('btnShare').onclick = openShare;
+
+    var tg = window.Telegram && window.Telegram.WebApp;
+    function openExt(href) {
+      if (tg && tg.openTelegramLink && /^https:\/\/t\.me\//.test(href)) tg.openTelegramLink(href);
+      else if (tg && tg.openLink) tg.openLink(href);
+      else window.open(href, '_blank', 'noopener');
+    }
+    document.getElementById('btnChannel').onclick = function () { openExt(CHANNEL_URL); };
+    document.getElementById('btnReview').onclick = function () { openExt(REVIEW_URL); };
+
+    // SEO links inside legacy block: still work if somehow focused
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('#seo-legacy a[href]');
+      if (!a) return;
+      var href = a.href;
+      e.preventDefault();
+      openExt(href);
+    });
+
     if (!tg || !tg.initData) {
       document.documentElement.classList.add('no-tg');
       var gate = document.createElement('div');
@@ -324,15 +486,27 @@
     tg.expand();
     var sp = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.hash.slice(1)).get('tgWebAppStartParam');
     if (sp === 'share') openShare();
+    if (sp === 'chat' || sp === 'discussion') showChat();
     try { tg.setHeaderColor('#0b0612'); tg.setBackgroundColor('#0b0612'); } catch (e) {}
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest('a[href]');
-      if (!a) return;
-      var href = a.href;
-      e.preventDefault();
-      if (/^https:\/\/t\.me\//.test(href)) tg.openTelegramLink(href);
-      else tg.openLink(href);
-    });
+    try {
+      if (tg.BackButton) {
+        tg.BackButton.onClick(showHome);
+        var syncBack = function () {
+          if (viewChat.classList.contains('on')) tg.BackButton.show();
+          else tg.BackButton.hide();
+        };
+        var _showChat = showChat, _showHome = showHome;
+        showChat = function () { _showChat(); syncBack(); };
+        showHome = function () { _showHome(); syncBack(); };
+        document.getElementById('btnDiscussion').onclick = showChat;
+        document.getElementById('chatBack').onclick = showHome;
+        document.getElementById('btnMenu').onclick = function () {
+          showHome();
+          try { viewHome.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { viewHome.scrollTop = 0; }
+        };
+        syncBack();
+      }
+    } catch (e) {}
   })();
 </script>
 </body>
