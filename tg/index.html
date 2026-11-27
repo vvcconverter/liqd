@@ -201,8 +201,9 @@
   .home{max-width:420px;width:100%;margin:0 auto;padding:20px 18px 28px;overflow:auto;
     -webkit-overflow-scrolling:touch}
   .home-hero{text-align:center;padding:12px 0 20px}
-  .home-hero .logo{width:96px;height:96px;border-radius:50%;display:block;margin:0 auto 12px;
-    box-shadow:0 0 0 3px #2a1745,0 0 40px var(--glow)}
+  .home-hero .logo{width:148px;height:148px;border-radius:50%;display:block;margin:0 auto 14px;
+    object-fit:contain;background:transparent;
+    box-shadow:0 0 0 3px #2a1745,0 0 44px var(--glow)}
   .home-hero h1{font-size:21px;margin:0 0 4px}
   .home-hero p{margin:0;color:var(--muted);font-size:14px}
   .btn-stack{display:flex;flex-direction:column;gap:12px;margin-top:8px}
@@ -262,13 +263,20 @@
   .tg-empty{margin:auto;text-align:center;color:#7d8b99;font-size:14px;padding:24px}
   .chat-frame{display:none!important}
 
+
+  .menu-view{max-width:420px;width:100%;margin:0 auto;padding:12px 18px 28px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .menu-view .menu-top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .menu-view .menu-top .back{border:0;background:transparent;color:var(--accent);font:600 15px/1 inherit;cursor:pointer;padding:8px 4px}
+  .menu-view .menu-top h2{margin:0;font-size:18px}
+  .menu-view .menu-list{display:flex;flex-direction:column;gap:10px}
+
 </style>
 </head>
 <body>
 <div id="app" class="app" aria-label="LIQD Mini App">
   <section id="view-home" class="view home on" aria-label="Menu">
     <div class="home-hero">
-      <img class="logo" src="logo-channel.png" alt="LIQD — liqd.bet Social Club logo" width="96" height="96">
+      <img class="logo" src="logo-channel.png" alt="LIQD — liqd.bet Social Club logo" width="148" height="148">
       <h1>liqd.bet | Social Club</h1>
       <p>LIQD · Sports social club · Belize 🇧🇿</p>
     </div>
@@ -302,7 +310,47 @@
     <p class="home-note">18+ · We don't take bets · Gamble responsibly</p>
   </section>
 
-    <section id="view-chat" class="view chat" aria-label="Discussion chat" hidden>
+    
+  <section id="view-menu" class="view menu-view" aria-label="Club menu" hidden>
+    <div class="menu-top">
+      <button type="button" class="back" id="menuBack" aria-label="Back">← Back</button>
+      <h2>Menu</h2>
+    </div>
+    <div class="menu-list btn-stack" role="navigation" aria-label="Club info">
+      <button type="button" class="btn" data-open="https://t.me/liqd_bet/6" aria-label="Start here">
+        <span class="ico">👋</span>
+        <span class="txt"><b>Start here</b><span>Pinned guide</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" data-open="https://t.me/liqd_bet/9" aria-label="About">
+        <span class="ico">ℹ️</span>
+        <span class="txt"><b>About</b><span>What is liqd.bet</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" data-open="https://t.me/liqd_bet/10" aria-label="Find us">
+        <span class="ico">📍</span>
+        <span class="txt"><b>Find us</b><span>Google Maps</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" data-open="https://t.me/liqd_bet/11" aria-label="FAQ">
+        <span class="ico">❓</span>
+        <span class="txt"><b>FAQ</b><span>Questions &amp; answers</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" data-open="https://t.me/liqd_bet/12" aria-label="Rules">
+        <span class="ico">📜</span>
+        <span class="txt"><b>Rules</b><span>Chat rules &amp; safety</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button type="button" class="btn" data-open="https://liqd.bet" aria-label="Website">
+        <span class="ico">🌐</span>
+        <span class="txt"><b>Website</b><span>liqd.bet</span></span>
+        <span class="chev">›</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="view-chat" class="view chat" aria-label="Discussion chat" hidden>
     <header class="tg-head">
       <button type="button" class="back" id="chatBack" aria-label="Back">← Back</button>
       <div class="meta">
@@ -418,7 +466,7 @@
 
     var CHAT_API = (window.LIQD_CHAT_API || "https://bet.liqdcasino.workers.dev").replace(/\/$/, "");
     var CHANNEL_URL = "https://t.me/liqd_bet";
-    var REVIEW_URL = "https://maps.app.goo.gl/836uEryNRkQPdMsV9";
+    var REVIEW_URL = "https://g.page/r/CenthbLElRoaEAI/review";
     var SHARE_URL = "https://www.google.com/search?kgmid=/g/11z_29pl72";
     var SHARE_TEXT = "LIQD — liqd.bet Sports Social Club 🇧🇿";
 
@@ -435,26 +483,43 @@
     var myId = 0;
     var seen = {};
 
-    function showHome() {
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      viewChat.classList.remove("on");
-      viewChat.hidden = true;
-      viewHome.classList.add("on");
-      viewHome.hidden = false;
+    var viewMenu = document.getElementById("view-menu");
+    function hideAllViews() {
+      [viewHome, viewChat, viewMenu].forEach(function (v) {
+        if (!v) return;
+        v.classList.remove("on");
+        v.hidden = true;
+      });
+    }
+    function syncTgBack(show) {
       try {
         var tgbb = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton;
-        if (tgbb) tgbb.hide();
+        if (!tgbb) return;
+        if (show) { tgbb.show(); tgbb.onClick(showHome); }
+        else tgbb.hide();
       } catch (e) {}
     }
+    function showHome() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      hideAllViews();
+      viewHome.classList.add("on");
+      viewHome.hidden = false;
+      syncTgBack(false);
+    }
+    function showMenu() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      hideAllViews();
+      if (viewMenu) {
+        viewMenu.hidden = false;
+        viewMenu.classList.add("on");
+      }
+      syncTgBack(true);
+    }
     function showChat() {
-      viewHome.classList.remove("on");
-      viewHome.hidden = true;
+      hideAllViews();
       viewChat.hidden = false;
       viewChat.classList.add("on");
-      try {
-        var tgbb = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton;
-        if (tgbb) { tgbb.show(); tgbb.onClick(showHome); }
-      } catch (e) {}
+      syncTgBack(true);
       refreshMessages(true);
       if (!pollTimer) pollTimer = setInterval(function () { refreshMessages(false); }, 2000);
       setTimeout(function () { chatInput && chatInput.focus(); }, 200);
@@ -543,10 +608,7 @@
 
     document.getElementById("btnDiscussion").onclick = showChat;
     document.getElementById("chatBack").onclick = showHome;
-    document.getElementById("btnMenu").onclick = function () {
-      showHome();
-      try { viewHome.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { viewHome.scrollTop = 0; }
-    };
+    document.getElementById("btnMenu").onclick = showMenu;
 
 
     var u = encodeURIComponent(SHARE_URL), tx = encodeURIComponent(SHARE_TEXT);
@@ -627,18 +689,19 @@
       if (tg.BackButton) {
         tg.BackButton.onClick(showHome);
         var syncBack = function () {
-          if (viewChat.classList.contains('on')) tg.BackButton.show();
+          var onSub = (viewChat && viewChat.classList.contains('on')) || (viewMenu && viewMenu.classList.contains('on'));
+          if (onSub) tg.BackButton.show();
           else tg.BackButton.hide();
         };
-        var _showChat = showChat, _showHome = showHome;
+        var _showChat = showChat, _showHome = showHome, _showMenu = showMenu;
         showChat = function () { _showChat(); syncBack(); };
         showHome = function () { _showHome(); syncBack(); };
+        showMenu = function () { _showMenu(); syncBack(); };
         document.getElementById('btnDiscussion').onclick = showChat;
         document.getElementById('chatBack').onclick = showHome;
-        document.getElementById('btnMenu').onclick = function () {
-          showHome();
-          try { viewHome.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { viewHome.scrollTop = 0; }
-        };
+        document.getElementById('btnMenu').onclick = showMenu;
+        var mb = document.getElementById('menuBack');
+        if (mb) mb.onclick = showHome;
         syncBack();
       }
     } catch (e) {}
