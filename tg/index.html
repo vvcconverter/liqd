@@ -236,6 +236,32 @@
     box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .chat-back:active{transform:scale(.96)}
   .chat-back .arr{font-size:16px;line-height:1}
+
+  .chat{background:#0e1621;position:relative}
+  .tg-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));background:#17212b;border-bottom:1px solid #0e1621}
+  .tg-head .back{border:0;background:transparent;color:#6ab3f3;font:600 15px/1 inherit;cursor:pointer;padding:8px 6px}
+  .tg-head .meta{flex:1;min-width:0}
+  .tg-head .meta b{display:block;font-size:16px}
+  .tg-head .meta span{display:block;font-size:12px;color:#7d8b99}
+  .tg-msgs{flex:1;min-height:0;overflow:auto;padding:12px 10px 16px;display:flex;flex-direction:column;gap:8px;
+    background:#0e1621}
+  .tg-bubble{max-width:86%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;word-wrap:break-word;white-space:pre-wrap}
+  .tg-bubble.them{align-self:flex-start;background:#182533;color:#fff;border-bottom-left-radius:4px}
+  .tg-bubble.me{align-self:flex-end;background:#2b5278;color:#fff;border-bottom-right-radius:4px}
+  .tg-bubble .who{display:block;font-size:12px;font-weight:700;color:#6ab3f3;margin-bottom:2px}
+  .tg-bubble.me .who{color:#8dc1f0}
+  .tg-bubble .time{display:block;text-align:right;font-size:11px;color:rgba(255,255,255,.45);margin-top:4px}
+  .tg-compose{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#17212b;border-top:1px solid #0e1621}
+  .tg-compose textarea{flex:1;min-height:40px;max-height:120px;resize:none;border:0;border-radius:20px;
+    padding:10px 14px;background:#242f3d;color:#fff;font:15px/1.35 inherit;outline:none}
+  .tg-compose button.send{width:44px;height:44px;border:0;border-radius:50%;background:#5288c1;color:#fff;
+    font-size:18px;cursor:pointer;flex:none}
+  .tg-compose button.send:disabled{opacity:.45}
+  .tg-empty{margin:auto;text-align:center;color:#7d8b99;font-size:14px;padding:24px}
+  .chat-frame{display:none!important}
+
 </style>
 </head>
 <body>
@@ -249,7 +275,7 @@
     <div class="btn-stack" role="navigation" aria-label="Club actions">
       <button type="button" class="btn primary" id="btnDiscussion" aria-label="Open discussion">
         <span class="ico">💬</span>
-        <span class="txt"><b>Discussion</b><span>Open chat in Telegram</span></span>
+        <span class="txt"><b>Discussion</b><span>Chat on site · synced with Telegram</span></span>
         <span class="chev">›</span>
       </button>
       <button type="button" class="btn" id="btnMenu" aria-label="Club menu">
@@ -276,18 +302,24 @@
     <p class="home-note">18+ · We don't take bets · Gamble responsibly</p>
   </section>
 
-  <section id="view-chat" class="view chat" aria-label="Discussion chat" hidden>
-    <button type="button" class="chat-back" id="chatBack" aria-label="Back">
-      <span class="arr">←</span> Back
-    </button>
-    <iframe
-      id="chatFrame"
-      class="chat-frame"
-      title="LIQD discussion chat"
-      src="about:blank"
-      allow="camera; microphone; clipboard-read; clipboard-write; autoplay; encrypted-media; fullscreen; display-capture"
-      referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <section id="view-chat" class="view chat" aria-label="Discussion chat" hidden>
+    <header class="tg-head">
+      <button type="button" class="back" id="chatBack" aria-label="Back">← Back</button>
+      <div class="meta">
+        <b>Discussion</b>
+        <span id="chatStatus">LIQD Mini App chat</span>
+      </div>
+    </header>
+    <div class="tg-msgs" id="chatMsgs" role="log" aria-live="polite">
+      <div class="tg-empty" id="chatEmpty">No messages yet. Say hi.</div>
+    </div>
+    <form class="tg-compose" id="chatForm" autocomplete="off">
+      <textarea id="chatInput" rows="1" placeholder="Message" maxlength="4000" enterkeyhint="send"></textarea>
+      <button class="send" id="chatSend" type="submit" aria-label="Send">➤</button>
+    </form>
+    <iframe id="chatFrame" class="chat-frame" title="unused" src="about:blank" hidden></iframe>
   </section>
+
 </div>
 
 <div class="seo-legacy" id="seo-legacy" aria-hidden="true">
@@ -384,40 +416,138 @@
   (function () {
     document.addEventListener('touchstart', function () {}, { passive: true });
 
-    var CHAT_URL = 'https://web.telegram.org/a/#-1003998931499';
-    var CHANNEL_URL = 'https://t.me/liqd_bet';
-    var REVIEW_URL = 'https://maps.app.goo.gl/836uEryNRkQPdMsV9';
-    var SHARE_URL = 'https://www.google.com/search?kgmid=/g/11z_29pl72';
-    var SHARE_TEXT = 'LIQD — liqd.bet Sports Social Club 🇧🇿';
+    var CHAT_API = (window.LIQD_CHAT_API || "https://bet.liqdcasino.workers.dev").replace(/\/$/, "");
+    var CHANNEL_URL = "https://t.me/liqd_bet";
+    var REVIEW_URL = "https://maps.app.goo.gl/836uEryNRkQPdMsV9";
+    var SHARE_URL = "https://www.google.com/search?kgmid=/g/11z_29pl72";
+    var SHARE_TEXT = "LIQD — liqd.bet Sports Social Club 🇧🇿";
 
-    var viewHome = document.getElementById('view-home');
-    var viewChat = document.getElementById('view-chat');
-    var chatFrame = document.getElementById('chatFrame');
-    var chatLoaded = false;
+    var viewHome = document.getElementById("view-home");
+    var viewChat = document.getElementById("view-chat");
+    var chatMsgs = document.getElementById("chatMsgs");
+    var chatEmpty = document.getElementById("chatEmpty");
+    var chatInput = document.getElementById("chatInput");
+    var chatForm = document.getElementById("chatForm");
+    var chatSend = document.getElementById("chatSend");
+    var chatStatus = document.getElementById("chatStatus");
+    var lastTs = 0;
+    var pollTimer = null;
+    var myId = 0;
+    var seen = {};
 
     function showHome() {
-      viewChat.classList.remove('on');
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      viewChat.classList.remove("on");
       viewChat.hidden = true;
-      viewHome.classList.add('on');
+      viewHome.classList.add("on");
       viewHome.hidden = false;
+      try {
+        var tgbb = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton;
+        if (tgbb) tgbb.hide();
+      } catch (e) {}
     }
     function showChat() {
-      viewHome.classList.remove('on');
+      viewHome.classList.remove("on");
       viewHome.hidden = true;
       viewChat.hidden = false;
-      viewChat.classList.add('on');
-      if (!chatLoaded) {
-        chatFrame.src = CHAT_URL;
-        chatLoaded = true;
-      }
+      viewChat.classList.add("on");
+      try {
+        var tgbb = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton;
+        if (tgbb) { tgbb.show(); tgbb.onClick(showHome); }
+      } catch (e) {}
+      refreshMessages(true);
+      if (!pollTimer) pollTimer = setInterval(function () { refreshMessages(false); }, 2000);
+      setTimeout(function () { chatInput && chatInput.focus(); }, 200);
     }
 
-    document.getElementById('btnDiscussion').onclick = function () { openExt('https://t.me/LIQD_com'); };
-    document.getElementById('chatBack').onclick = showHome;
-    document.getElementById('btnMenu').onclick = function () {
+    function fmtTime(ts) {
+      var d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    function addBubble(m) {
+      if (!m || !m.id || seen[m.id]) return;
+      seen[m.id] = 1;
+      if (chatEmpty) chatEmpty.style.display = "none";
+      var mine = myId && m.userId && String(m.userId) === String(myId);
+      var el = document.createElement("div");
+      el.className = "tg-bubble " + (mine ? "me" : "them");
+      el.dataset.id = m.id;
+      var who = document.createElement("span");
+      who.className = "who";
+      who.textContent = (m.user ? "@" + String(m.user).replace(/^@/, "") : "user");
+      var body = document.createElement("div");
+      body.textContent = m.text || "";
+      var time = document.createElement("span");
+      time.className = "time";
+      time.textContent = fmtTime(m.ts || Date.now());
+      el.appendChild(who);
+      el.appendChild(body);
+      el.appendChild(time);
+      chatMsgs.appendChild(el);
+      chatMsgs.scrollTop = chatMsgs.scrollHeight;
+      if (m.ts && m.ts > lastTs) lastTs = m.ts;
+    }
+
+    function refreshMessages(initial) {
+      var q = CHAT_API + "/api/messages" + (lastTs ? ("?since=" + lastTs) : "");
+      if (chatStatus) chatStatus.textContent = "Connecting…";
+      fetch(q, { credentials: "omit" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.ok) throw new Error("bad");
+          var list = data.messages || [];
+          if (initial && !list.length && chatEmpty) chatEmpty.style.display = "";
+          list.forEach(addBubble);
+          if (chatStatus) chatStatus.textContent = "Online · synced with Telegram";
+        })
+        .catch(function () {
+          if (chatStatus) chatStatus.textContent = "API offline — deploy chat-bridge worker";
+        });
+    }
+
+    function sendChat(ev) {
+      if (ev) ev.preventDefault();
+      var text = (chatInput.value || "").trim();
+      if (!text) return;
+      chatSend.disabled = true;
+      var initData = "";
+      try {
+        initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
+      } catch (e) {}
+      fetch(CHAT_API + "/api/send", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": initData
+        },
+        body: JSON.stringify({ text: text, initData: initData })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.ok) throw new Error((data && data.error) || "send_fail");
+          chatInput.value = "";
+          if (data.message) addBubble(data.message);
+          else refreshMessages(false);
+        })
+        .catch(function () {
+          if (chatStatus) chatStatus.textContent = "Send failed — check worker / secrets";
+        })
+        .finally(function () { chatSend.disabled = false; });
+    }
+    if (chatForm) chatForm.addEventListener("submit", sendChat);
+    if (chatInput) {
+      chatInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(e); }
+      });
+    }
+
+    document.getElementById("btnDiscussion").onclick = showChat;
+    document.getElementById("chatBack").onclick = showHome;
+    document.getElementById("btnMenu").onclick = function () {
       showHome();
-      try { viewHome.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { viewHome.scrollTop = 0; }
+      try { viewHome.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { viewHome.scrollTop = 0; }
     };
+
 
     var u = encodeURIComponent(SHARE_URL), tx = encodeURIComponent(SHARE_TEXT);
     var shareLinks = {
@@ -484,9 +614,14 @@
     }
     tg.ready();
     tg.expand();
+    try {
+      var u0 = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u0 && u0.id) myId = u0.id;
+    } catch (e) {}
+
     var sp = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.hash.slice(1)).get('tgWebAppStartParam');
     if (sp === 'share') openShare();
-    if (sp === 'chat' || sp === 'discussion') openExt('https://t.me/LIQD_com');
+    if (sp === 'chat' || sp === 'discussion') showChat();
     try { tg.setHeaderColor('#0b0612'); tg.setBackgroundColor('#0b0612'); } catch (e) {}
     try {
       if (tg.BackButton) {
@@ -498,7 +633,7 @@
         var _showChat = showChat, _showHome = showHome;
         showChat = function () { _showChat(); syncBack(); };
         showHome = function () { _showHome(); syncBack(); };
-        document.getElementById('btnDiscussion').onclick = function () { openExt('https://t.me/LIQD_com'); };
+        document.getElementById('btnDiscussion').onclick = showChat;
         document.getElementById('chatBack').onclick = showHome;
         document.getElementById('btnMenu').onclick = function () {
           showHome();
