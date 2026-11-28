@@ -253,6 +253,10 @@
   .tg-bubble .who{display:block;font-size:12px;font-weight:700;color:#6ab3f3;margin-bottom:2px}
   .tg-bubble.me .who{color:#8dc1f0}
   .tg-bubble .time{display:block;text-align:right;font-size:11px;color:rgba(255,255,255,.45);margin-top:4px}
+.tg-bubble{position:relative}
+.tg-bubble .del{position:absolute;top:4px;right:6px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#ff8e8e;font-size:14px;line-height:22px;padding:0;cursor:pointer;opacity:.85}
+.tg-bubble .del:hover{opacity:1;background:rgba(180,40,40,.85);color:#fff}
+.tg-bubble.me .del{right:auto;left:6px}
   .tg-compose{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px;
     padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#17212b;border-top:1px solid #0e1621}
   .tg-compose textarea{flex:1;min-height:40px;max-height:120px;resize:none;border:0;border-radius:20px;
@@ -481,6 +485,9 @@
     var lastTs = 0;
     var pollTimer = null;
     var myId = 0;
+    var myUsername = "";
+    var isChatAdmin = false;
+    var CHAT_ADMINS = { kritikans: 1, kritikanz: 1 };
     var seen = {};
 
     var viewMenu = document.getElementById("view-menu");
@@ -529,6 +536,38 @@
       var d = new Date(ts);
       return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
+    function removeBubble(id) {
+      if (!id) return;
+      delete seen[id];
+      var el = chatMsgs && chatMsgs.querySelector('.tg-bubble[data-id="' + id.replace(/"/g, "") + '"]');
+      if (el) el.remove();
+      if (chatMsgs && !chatMsgs.querySelector(".tg-bubble") && chatEmpty) chatEmpty.style.display = "";
+    }
+
+    function deleteChatMessage(id) {
+      if (!isChatAdmin || !id) return;
+      var initData = "";
+      try {
+        initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
+      } catch (e) {}
+      fetch(CHAT_API + "/api/delete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": initData
+        },
+        body: JSON.stringify({ id: id, initData: initData })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.ok) throw new Error((data && data.error) || "delete_fail");
+          removeBubble(id);
+        })
+        .catch(function () {
+          if (chatStatus) chatStatus.textContent = "Delete failed";
+        });
+    }
+
     function addBubble(m) {
       if (!m || !m.id || seen[m.id]) return;
       seen[m.id] = 1;
@@ -548,22 +587,49 @@
       el.appendChild(who);
       el.appendChild(body);
       el.appendChild(time);
+      if (isChatAdmin) {
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "del";
+        del.setAttribute("aria-label", "Delete");
+        del.textContent = "×";
+        del.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          deleteChatMessage(m.id);
+        };
+        el.appendChild(del);
+      }
       chatMsgs.appendChild(el);
       chatMsgs.scrollTop = chatMsgs.scrollHeight;
       if (m.ts && m.ts > lastTs) lastTs = m.ts;
     }
 
+    var syncTick = 0;
     function refreshMessages(initial) {
-      var q = CHAT_API + "/api/messages" + (lastTs ? ("?since=" + lastTs) : "");
-      if (chatStatus) chatStatus.textContent = "Connecting…";
+      syncTick++;
+      var fullSync = initial || (syncTick % 5 === 0);
+      var q = CHAT_API + "/api/messages" + ((!fullSync && lastTs) ? ("?since=" + lastTs) : "");
+      if (initial && chatStatus) chatStatus.textContent = "Connecting…";
       fetch(q, { credentials: "omit" })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!data || !data.ok) throw new Error("bad");
           var list = data.messages || [];
+          if (fullSync) {
+            var live = {};
+            list.forEach(function (m) { if (m && m.id) live[m.id] = 1; });
+            Object.keys(seen).forEach(function (id) {
+              if (!live[id]) removeBubble(id);
+            });
+            lastTs = 0;
+            list.forEach(function (m) {
+              if (m && m.ts && m.ts > lastTs) lastTs = m.ts;
+            });
+          }
           if (initial && !list.length && chatEmpty) chatEmpty.style.display = "";
           list.forEach(addBubble);
-          if (chatStatus) chatStatus.textContent = "Online · synced with Telegram";
+          if (chatStatus) chatStatus.textContent = isChatAdmin ? "Online · admin" : "Online · synced with Telegram";
         })
         .catch(function () {
           if (chatStatus) chatStatus.textContent = "API offline — deploy chat-bridge worker";
@@ -679,6 +745,10 @@
     try {
       var u0 = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (u0 && u0.id) myId = u0.id;
+      if (u0 && u0.username) {
+        myUsername = String(u0.username).toLowerCase().replace(/^@/, "");
+        isChatAdmin = !!CHAT_ADMINS[myUsername];
+      }
     } catch (e) {}
 
     var sp = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.hash.slice(1)).get('tgWebAppStartParam');
