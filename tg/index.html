@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LIQD Social Club on Telegram — liqd.bet Menu</title>
-  <!-- chat-ui:2026-11-28c -->
+  <!-- chat-ui:2026-11-28-stable -->
 <meta name="description" content="LIQD (liqd.bet) sports social club from Belize: daily picks, odds talk, match breakdowns and results. Telegram channel, chat, FAQ, rules and Google Maps in one menu.">
 <link rel="canonical" href="https://liqd.bet/tg/">
 <meta property="og:type" content="website">
@@ -530,7 +530,7 @@
       viewChat.classList.add("on");
       syncTgBack(true);
       refreshMessages(true);
-      if (!pollTimer) pollTimer = setInterval(function () { refreshMessages(false); }, 2000);
+      if (!pollTimer) pollTimer = setInterval(function () { refreshMessages(false); }, 2500);
       setTimeout(function () { chatInput && chatInput.focus(); }, 200);
     }
 
@@ -538,44 +538,33 @@
       var d = new Date(ts);
       return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
+
     function removeBubble(id) {
       if (!id) return;
       delete seen[id];
-      var el = chatMsgs && chatMsgs.querySelector('.tg-bubble[data-id="' + id.replace(/"/g, "") + '"]');
+      var el = chatMsgs && chatMsgs.querySelector('.tg-bubble[data-id="' + String(id).replace(/"/g, "") + '"]');
       if (el) el.remove();
       if (chatMsgs && !chatMsgs.querySelector(".tg-bubble") && chatEmpty) chatEmpty.style.display = "";
     }
 
+    function getInitData() {
+      try {
+        return (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
+      } catch (e) { return ""; }
+    }
+
     function deleteChatMessage(id) {
       if (!isChatAdmin || !id) return;
-      var bubble = null;
-      try { bubble = chatMsgs && chatMsgs.querySelector('.tg-bubble[data-id="' + String(id).replace(/"/g, "") + '"]'); } catch (e) {}
-      var tgMsgId = bubble && bubble.dataset ? bubble.dataset.tgmsgid : "";
-      // Keep suppressed for this session — never revive on API/KV lag
       deletedIds[id] = 1;
       removeBubble(id);
-      var initData = "";
-      try {
-        initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
-      } catch (e) {}
       fetch(CHAT_API + "/api/delete", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Telegram-Init-Data": initData
+          "X-Telegram-Init-Data": getInitData()
         },
-        body: JSON.stringify({ id: id, tgMsgId: tgMsgId || undefined, initData: initData })
-      })
-        .then(function (r) { return r.json().then(function (data) { return { status: r.status, data: data }; }); })
-        .then(function (res) {
-          if (res.data && res.data.ok) return;
-          // already gone / not_found = success for UI
-          if (res.status === 404) return;
-          if (chatStatus) chatStatus.textContent = "Delete failed (" + ((res.data && res.data.error) || res.status) + ")";
-        })
-        .catch(function () {
-          if (chatStatus) chatStatus.textContent = "Delete request failed — kept hidden";
-        });
+        body: JSON.stringify({ id: id, initData: getInitData() })
+      }).catch(function () {});
     }
 
     function addBubble(m) {
@@ -619,18 +608,17 @@
     function refreshMessages(initial) {
       var q = CHAT_API + "/api/messages" + ((!initial && lastTs) ? ("?since=" + lastTs) : "");
       if (initial && chatStatus) chatStatus.textContent = "Connecting…";
-      fetch(q, { credentials: "omit" })
+      fetch(q, { credentials: "omit", cache: "no-store" })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!data || !data.ok) throw new Error("bad");
           var list = data.messages || [];
-          // Only add — never auto-remove on poll (KV list can lag and wipe the chat)
           if (initial && !list.length && chatEmpty) chatEmpty.style.display = "";
           list.forEach(addBubble);
           if (chatStatus) chatStatus.textContent = isChatAdmin ? "Online · admin" : "Online · synced with Telegram";
         })
         .catch(function () {
-          if (chatStatus) chatStatus.textContent = "API offline — deploy chat-bridge worker";
+          if (chatStatus) chatStatus.textContent = "API offline — redeploy worker";
         });
     }
 
@@ -639,10 +627,7 @@
       var text = (chatInput.value || "").trim();
       if (!text) return;
       chatSend.disabled = true;
-      var initData = "";
-      try {
-        initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
-      } catch (e) {}
+      var initData = getInitData();
       fetch(CHAT_API + "/api/send", {
         method: "POST",
         headers: {
