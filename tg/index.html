@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LIQD Social Club on Telegram — liqd.bet Menu</title>
-  <!-- chat-ui:2026-11-28-post-poll -->
+  <!-- chat-ui:2026-11-28-tg-center-wall -->
 <meta name="description" content="LIQD (liqd.bet) sports social club from Belize: daily picks, odds talk, match breakdowns and results. Telegram channel, chat, FAQ, rules and Google Maps in one menu.">
 <link rel="canonical" href="https://liqd.bet/tg/">
 <meta property="og:type" content="website">
@@ -239,27 +239,34 @@
   .chat-back:active{transform:scale(.96)}
   .chat-back .arr{font-size:16px;line-height:1}
 
-  .chat{background:#0e1621;position:relative}
+  .chat{background:#0e1621;position:relative;display:flex;flex-direction:column;min-height:0}
   .tg-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;
-    padding-top:calc(10px + env(safe-area-inset-top,0px));background:#17212b;border-bottom:1px solid #0e1621}
+    padding-top:calc(10px + env(safe-area-inset-top,0px));background:#17212b;border-bottom:1px solid rgba(0,0,0,.35);z-index:2}
   .tg-head .back{border:0;background:transparent;color:#6ab3f3;font:600 15px/1 inherit;cursor:pointer;padding:8px 6px}
   .tg-head .meta{flex:1;min-width:0}
   .tg-head .meta b{display:block;font-size:16px}
   .tg-head .meta span{display:block;font-size:12px;color:#7d8b99}
-  .tg-msgs{flex:1;min-height:0;overflow:auto;padding:12px 18px 16px;display:flex;flex-direction:column;gap:8px;
-    background:#0e1621}
-  .tg-bubble{max-width:min(78%,440px);padding:6px 9px 5px;border-radius:12px;font-size:15px;line-height:1.3;word-wrap:break-word;white-space:pre-wrap}
+  /* Wallpaper fills whole chat; message column stays centered — side gutters grow on wide screens */
+  .tg-msgs{flex:1;min-height:0;overflow:auto;padding:0;display:block;
+    background-color:#0b141a;
+    background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27420%27%20height%3D%27420%27%20viewBox%3D%270%200%20420%20420%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.055%27%20stroke-width%3D%271.2%27%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2750%27%20r%3D%2714%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%27110%27%20r%3D%278%27%2F%3E%3Cpath%20d%3D%27M200%2040l18%2012-18%2012z%27%2F%3E%3Cpath%20d%3D%27M300%2080h28M314%2066v28%27%2F%3E%3Cpath%20d%3D%27M60%20180c20-10%2040%2010%2060%200%27%2F%3E%3Crect%20x%3D%27170%27%20y%3D%27160%27%20width%3D%2722%27%20height%3D%2722%27%20rx%3D%274%27%2F%3E%3Cpath%20d%3D%27M280%20170l20%208-8%2020-20-8z%27%2F%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27150%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27M40%20260h30M40%20280h20%27%2F%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27270%27%20r%3D%2716%27%2F%3E%3Cpath%20d%3D%27M220%20250c12%2012%2030%2012%2040%200%27%2F%3E%3Cpath%20d%3D%27M320%20260l16%2016M336%20260l-16%2016%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%27350%27%20r%3D%277%27%2F%3E%3Cpath%20d%3D%27M160%20340h36%27%2F%3E%3Cpath%20d%3D%27M240%20330l12%2020%2012-20z%27%2F%3E%3Ccircle%20cx%3D%27340%27%20cy%3D%27360%27%20r%3D%2712%27%2F%3E%3Cpath%20d%3D%27M380%20300c-10%2016-30%2016-40%200%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    background-repeat:repeat;
+    background-size:420px 420px;
+    background-position:center top}
+  .tg-msgs-inner{width:100%;max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;padding:8px 10px 14px}
+  .tg-bubble{width:fit-content;max-width:85%;padding:5px 8px 4px;border-radius:12px;font-size:15px;line-height:1.25;word-wrap:break-word;white-space:pre-wrap;box-sizing:border-box}
   .tg-bubble.them{align-self:flex-start;background:#182533;color:#fff;border-bottom-left-radius:4px}
   .tg-bubble.me{align-self:flex-end;background:#2b5278;color:#fff;border-bottom-right-radius:4px}
-  .tg-bubble .who{display:block;font-size:12px;font-weight:700;color:#6ab3f3;margin-bottom:1px;line-height:1.2}
+  .tg-bubble .who{display:block;font-size:13px;font-weight:600;color:#6ab3f3;margin-bottom:1px;line-height:1.15}
   .tg-bubble.me .who{color:#8dc1f0}
-  .tg-bubble .time{float:right;font-size:11px;line-height:1;color:rgba(255,255,255,.5);margin:5px 0 -2px 10px}
+  .tg-bubble .time{float:right;font-size:11px;line-height:1;color:rgba(255,255,255,.45);margin:4px 0 -1px 8px;position:relative;top:2px}
 .tg-bubble{position:relative}
 .tg-bubble .del{position:absolute;top:4px;right:6px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#ff8e8e;font-size:14px;line-height:22px;padding:0;cursor:pointer;opacity:.85}
 .tg-bubble .del:hover{opacity:1;background:rgba(180,40,40,.85);color:#fff}
 .tg-bubble.me .del{right:auto;left:6px}
-  .tg-compose{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px;
-    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#17212b;border-top:1px solid #0e1621}
+  .tg-compose{flex:none;display:flex;align-items:flex-end;justify-content:center;padding:8px 10px;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#17212b;border-top:1px solid rgba(0,0,0,.35);z-index:2}
+  .tg-compose-inner{width:100%;max-width:720px;display:flex;align-items:flex-end;gap:8px}
   .tg-compose textarea{flex:1;min-height:40px;max-height:120px;resize:none;border:0;border-radius:20px;
     padding:10px 14px;background:#242f3d;color:#fff;font:15px/1.35 inherit;outline:none}
   .tg-compose button.send{width:44px;height:44px;border:0;border-radius:50%;background:#5288c1;color:#fff;
@@ -275,7 +282,6 @@
   .menu-view .menu-top h2{margin:0;font-size:18px}
   .menu-view .menu-list{display:flex;flex-direction:column;gap:10px}
 
-@media (min-width:700px){.tg-msgs{padding:12px 28px 16px}.tg-bubble{max-width:min(62%,460px)}}
 </style>
 </head>
 <body>
@@ -364,12 +370,16 @@
         <span id="chatStatus">LIQD Mini App chat</span>
       </div>
     </header>
-    <div class="tg-msgs" id="chatMsgs" role="log" aria-live="polite">
-      <div class="tg-empty" id="chatEmpty">No messages yet. Say hi.</div>
+    <div class="tg-msgs" id="chatMsgsWrap" role="log" aria-live="polite">
+      <div class="tg-msgs-inner" id="chatMsgs">
+        <div class="tg-empty" id="chatEmpty">No messages yet. Say hi.</div>
+      </div>
     </div>
     <form class="tg-compose" id="chatForm" autocomplete="off">
-      <textarea id="chatInput" rows="1" placeholder="Message" maxlength="4000" enterkeyhint="send"></textarea>
-      <button class="send" id="chatSend" type="submit" aria-label="Send">➤</button>
+      <div class="tg-compose-inner">
+        <textarea id="chatInput" rows="1" placeholder="Message" maxlength="4000" enterkeyhint="send"></textarea>
+        <button class="send" id="chatSend" type="submit" aria-label="Send">➤</button>
+      </div>
     </form>
     <iframe id="chatFrame" class="chat-frame" title="unused" src="about:blank" hidden></iframe>
   </section>
