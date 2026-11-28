@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LIQD Social Club on Telegram — liqd.bet Menu</title>
-  <!-- chat-ui:2026-11-28-del-real -->
+  <!-- chat-ui:2026-11-28-poll-full -->
 <meta name="description" content="LIQD (liqd.bet) sports social club from Belize: daily picks, odds talk, match breakdowns and results. Telegram channel, chat, FAQ, rules and Google Maps in one menu.">
 <link rel="canonical" href="https://liqd.bet/tg/">
 <meta property="og:type" content="website">
@@ -636,7 +636,8 @@
     }
 
     function refreshMessages(initial) {
-      var q = CHAT_API + "/api/messages" + ((!initial && lastTs) ? ("?since=" + lastTs) : "");
+      // Always full list — avoids since/cache gaps between accounts
+      var q = CHAT_API + "/api/messages?_=" + Date.now();
       if (initial && chatStatus) chatStatus.textContent = "Connecting…";
       fetch(q, { credentials: "omit", cache: "no-store" })
         .then(function (r) { return r.json(); })
