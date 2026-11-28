@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LIQD Social Club on Telegram — liqd.bet Menu</title>
-  <!-- chat-ui:2026-11-28-stable -->
+  <!-- chat-ui:2026-11-28-del-real -->
 <meta name="description" content="LIQD (liqd.bet) sports social club from Belize: daily picks, odds talk, match breakdowns and results. Telegram channel, chat, FAQ, rules and Google Maps in one menu.">
 <link rel="canonical" href="https://liqd.bet/tg/">
 <meta property="og:type" content="website">
@@ -553,10 +553,23 @@
       } catch (e) { return ""; }
     }
 
+    function persistDeleted() {
+      try { sessionStorage.setItem("liqd_deleted", JSON.stringify(Object.keys(deletedIds))); } catch (e) {}
+    }
+    function loadDeleted() {
+      try {
+        var arr = JSON.parse(sessionStorage.getItem("liqd_deleted") || "[]");
+        (arr || []).forEach(function (id) { deletedIds[id] = 1; });
+      } catch (e) {}
+    }
+    loadDeleted();
+
     function deleteChatMessage(id) {
       if (!isChatAdmin || !id) return;
       deletedIds[id] = 1;
+      persistDeleted();
       removeBubble(id);
+      if (chatStatus) chatStatus.textContent = "Deleting…";
       fetch(CHAT_API + "/api/delete", {
         method: "POST",
         headers: {
@@ -564,7 +577,24 @@
           "X-Telegram-Init-Data": getInitData()
         },
         body: JSON.stringify({ id: id, initData: getInitData() })
-      }).catch(function () {});
+      })
+        .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+        .then(function (res) {
+          if (res.d && res.d.ok) {
+            if (chatStatus) chatStatus.textContent = isChatAdmin ? "Online · admin" : "Online";
+            return;
+          }
+          delete deletedIds[id];
+          persistDeleted();
+          if (chatStatus) chatStatus.textContent = "Delete FAILED: " + ((res.d && res.d.error) || res.status);
+          refreshMessages(true);
+        })
+        .catch(function () {
+          delete deletedIds[id];
+          persistDeleted();
+          if (chatStatus) chatStatus.textContent = "Delete FAILED — network";
+          refreshMessages(true);
+        });
     }
 
     function addBubble(m) {
