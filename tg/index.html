@@ -609,31 +609,15 @@
       if (m.ts && m.ts > lastTs) lastTs = m.ts;
     }
 
-    var syncTick = 0;
     function refreshMessages(initial) {
-      syncTick++;
-      var fullSync = initial || (syncTick % 5 === 0);
-      var q = CHAT_API + "/api/messages" + ((!fullSync && lastTs) ? ("?since=" + lastTs) : "");
+      var q = CHAT_API + "/api/messages" + ((!initial && lastTs) ? ("?since=" + lastTs) : "");
       if (initial && chatStatus) chatStatus.textContent = "Connecting…";
       fetch(q, { credentials: "omit" })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!data || !data.ok) throw new Error("bad");
           var list = data.messages || [];
-          if (fullSync) {
-            var live = {};
-            list.forEach(function (m) { if (m && m.id) live[m.id] = 1; });
-            Object.keys(seen).forEach(function (id) {
-              if (!live[id]) {
-                deletedIds[id] = 1;
-                removeBubble(id);
-              }
-            });
-            lastTs = 0;
-            list.forEach(function (m) {
-              if (m && m.ts && m.ts > lastTs) lastTs = m.ts;
-            });
-          }
+          // Only add — never auto-remove on poll (KV list can lag and wipe the chat)
           if (initial && !list.length && chatEmpty) chatEmpty.style.display = "";
           list.forEach(addBubble);
           if (chatStatus) chatStatus.textContent = isChatAdmin ? "Online · admin" : "Online · synced with Telegram";
