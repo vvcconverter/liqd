@@ -489,6 +489,7 @@
     var isChatAdmin = false;
     var CHAT_ADMINS = { kritikans: 1, kritikanz: 1 };
     var seen = {};
+    var deletedIds = {};
 
     var viewMenu = document.getElementById("view-menu");
     function hideAllViews() {
@@ -546,6 +547,8 @@
 
     function deleteChatMessage(id) {
       if (!isChatAdmin || !id) return;
+      deletedIds[id] = 1;
+      removeBubble(id);
       var initData = "";
       try {
         initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
@@ -561,15 +564,16 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!data || !data.ok) throw new Error((data && data.error) || "delete_fail");
-          removeBubble(id);
         })
         .catch(function () {
+          delete deletedIds[id];
           if (chatStatus) chatStatus.textContent = "Delete failed";
+          refreshMessages(true);
         });
     }
 
     function addBubble(m) {
-      if (!m || !m.id || seen[m.id]) return;
+      if (!m || !m.id || seen[m.id] || deletedIds[m.id]) return;
       seen[m.id] = 1;
       if (chatEmpty) chatEmpty.style.display = "none";
       var mine = myId && m.userId && String(m.userId) === String(myId);
@@ -620,7 +624,10 @@
             var live = {};
             list.forEach(function (m) { if (m && m.id) live[m.id] = 1; });
             Object.keys(seen).forEach(function (id) {
-              if (!live[id]) removeBubble(id);
+              if (!live[id]) {
+                deletedIds[id] = 1;
+                removeBubble(id);
+              }
             });
             lastTs = 0;
             list.forEach(function (m) {
