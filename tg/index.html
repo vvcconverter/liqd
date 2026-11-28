@@ -11,6 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LIQD Social Club on Telegram — liqd.bet Menu</title>
+  <!-- chat-ui:2026-11-28c -->
 <meta name="description" content="LIQD (liqd.bet) sports social club from Belize: daily picks, odds talk, match breakdowns and results. Telegram channel, chat, FAQ, rules and Google Maps in one menu.">
 <link rel="canonical" href="https://liqd.bet/tg/">
 <meta property="og:type" content="website">
@@ -547,6 +548,10 @@
 
     function deleteChatMessage(id) {
       if (!isChatAdmin || !id) return;
+      var bubble = null;
+      try { bubble = chatMsgs && chatMsgs.querySelector('.tg-bubble[data-id="' + String(id).replace(/"/g, "") + '"]'); } catch (e) {}
+      var tgMsgId = bubble && bubble.dataset ? bubble.dataset.tgmsgid : "";
+      // Keep suppressed for this session — never revive on API/KV lag
       deletedIds[id] = 1;
       removeBubble(id);
       var initData = "";
@@ -559,16 +564,17 @@
           "Content-Type": "application/json",
           "X-Telegram-Init-Data": initData
         },
-        body: JSON.stringify({ id: id, initData: initData })
+        body: JSON.stringify({ id: id, tgMsgId: tgMsgId || undefined, initData: initData })
       })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          if (!data || !data.ok) throw new Error((data && data.error) || "delete_fail");
+        .then(function (r) { return r.json().then(function (data) { return { status: r.status, data: data }; }); })
+        .then(function (res) {
+          if (res.data && res.data.ok) return;
+          // already gone / not_found = success for UI
+          if (res.status === 404) return;
+          if (chatStatus) chatStatus.textContent = "Delete failed (" + ((res.data && res.data.error) || res.status) + ")";
         })
         .catch(function () {
-          delete deletedIds[id];
-          if (chatStatus) chatStatus.textContent = "Delete failed";
-          refreshMessages(true);
+          if (chatStatus) chatStatus.textContent = "Delete request failed — kept hidden";
         });
     }
 
@@ -580,6 +586,7 @@
       var el = document.createElement("div");
       el.className = "tg-bubble " + (mine ? "me" : "them");
       el.dataset.id = m.id;
+      if (m.tgMsgId) el.dataset.tgmsgid = String(m.tgMsgId);
       var who = document.createElement("span");
       who.className = "who";
       who.textContent = (m.user ? "@" + String(m.user).replace(/^@/, "") : "user");
