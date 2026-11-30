@@ -136,5 +136,32 @@
     "alt": "liqd group vkontakte",
     "url": "https://vk.ru/liqdcom",
     "tags": "liqd-vk-group,vk-group"
+  },
+  {
+    "id": "liqd_Short_videos",
+    "category": "Community",
+    "name": "Short videos",
+    "title": "LIQD Short videos",
+    "alt": "LIQD Short videos",
+    "url": "https://pin.it/64M6WXWGd",
+    "tags": "liqd-short-videos,short-videos,pinterest"
+  },
+  {
+    "id": "liqd_youtube",
+    "category": "Community",
+    "name": "YouTube",
+    "title": "LIQD YouTube",
+    "alt": "LIQD YouTube",
+    "url": "https://www.youtube.com/@liqd.casino",
+    "tags": "liqd-youtube,youtube"
+  },
+  {
+    "id": "liqd_giphy",
+    "category": "Community",
+    "name": "Giphy",
+    "title": "LIQD Giphy",
+    "alt": "LIQD Giphy",
+    "url": "https://giphy.com/channel/liqdbet",
+    "tags": "liqd-giphy,giphy"
   }
 ]
