@@ -1,4 +1,4 @@
-const CACHE_NAME = 'liqd-v25';
+const CACHE_NAME = 'liqd-v26';
 const ASSETS = [
   '/',
   '/index.html',
@@ -14,8 +14,7 @@ function isImageRequest(request, url) {
 
 function isLiqdFrameNavigate(request, url) {
   if (request.mode !== 'navigate') return false;
-  const id = url.searchParams.get('id');
-  return id && /^liqd\d+$/.test(id);
+  return url.searchParams.get('pictures') === 'liqd.com';
 }
 
 function isDataRequest(url) {
