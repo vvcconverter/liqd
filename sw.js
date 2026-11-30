@@ -1,4 +1,4 @@
-const CACHE_NAME = 'liqd-v26';
+const CACHE_NAME = 'liqd-v27';
 const ASSETS = [
   '/',
   '/index.html',
@@ -10,6 +10,10 @@ function isImageRequest(request, url) {
   if (request.destination === 'image') return true;
   return /\.(webp|png|jpe?g|gif|svg|avif|ico)(\?|$)/i.test(url.pathname)
     || /\/liqd-casino\//i.test(url.pathname);
+}
+
+function isFontRequest(url) {
+  return /\.woff2?($|\?)/i.test(url.pathname);
 }
 
 function isLiqdFrameNavigate(request, url) {
@@ -40,7 +44,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (isImageRequest(event.request, reqUrl)) {
+  // webp / images / fonts — do not cache
+  if (isImageRequest(event.request, reqUrl) || isFontRequest(reqUrl)) {
     return;
   }
 
@@ -49,23 +54,6 @@ self.addEventListener('fetch', (event) => {
       caches.match('/index.html')
         .then((cached) => cached || caches.match('/') || fetch('/index.html'))
         .catch(() => fetch('/index.html'))
-    );
-    return;
-  }
-
-  const isFontRequest = /\.woff2?($|\?)/i.test(reqUrl.pathname);
-
-  if (isFontRequest) {
-    event.respondWith(
-      fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const cloned = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, cloned);
-          }).catch(() => {});
-        }
-        return networkResponse;
-      }).catch(() => caches.match(event.request))
     );
     return;
   }
@@ -106,6 +94,9 @@ self.addEventListener('fetch', (event) => {
       if (!response || !response.ok) {
         return response;
       }
+      if (isImageRequest(event.request, reqUrl) || isFontRequest(reqUrl)) {
+        return response;
+      }
       const cloned = response.clone();
       caches.open(CACHE_NAME).then((cache) => {
         cache.put(event.request, cloned);
@@ -122,7 +113,20 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      Promise.all(keys.map(async (key) => {
+        if (key !== CACHE_NAME) {
+          await caches.delete(key);
+          return;
+        }
+        const cache = await caches.open(key);
+        const requests = await cache.keys();
+        await Promise.all(requests.map((req) => {
+          const u = new URL(req.url);
+          if (/\.(webp|woff2?)($|\?)/i.test(u.pathname) || /\/liqd-casino\//i.test(u.pathname)) {
+            return cache.delete(req);
+          }
+        }));
+      }))
     )
   );
   self.clients.claim();
